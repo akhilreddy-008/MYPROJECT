@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-card">
+  <div>
+    <p class="eyebrow">Version 2</p>
+    <h1>AI Plagiarism & Code Similarity Detection</h1>
+    <p class="muted">Login to analyze text, code, abstracts, assignments, reports, and more.</p>
+  </div>
+  <form method="post" class="auth-form">
+    <input type="email" name="email" placeholder="Email" required>
+    <input type="password" name="password" placeholder="Password" required>
+    <button type="submit">Login</button>
+  </form>
+  <p class="muted small">Don't have an account? <a href="{{ url_for('register') }}">Create one</a></p>
+</div>
+{% endblock %}

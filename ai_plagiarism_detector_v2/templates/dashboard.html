@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="layout">
+  <aside class="sidebar card">
+    <div>
+      <p class="eyebrow">Dashboard</p>
+      <h2>Welcome</h2>
+      <p class="muted small">{{ user['email'] }}</p>
+    </div>
+    <div class="side-section">
+      <h3>Settings</h3>
+      <a class="side-btn" href="{{ url_for('toggle_theme') }}">Toggle Light / Dark</a>
+      <a class="side-btn logout" href="{{ url_for('logout') }}">Logout</a>
+    </div>
+    <div class="side-section">
+      <h3>History (Last 10)</h3>
+      <div class="history-list">
+        {% for item in history %}
+          <div class="history-item">
+            <strong>{{ item['input_type'] }}</strong>
+            <span>{{ item['plagiarism_score'] }}% · {{ item['closest_category'] }}</span>
+            <p>{{ item['content_preview'] }}</p>
+          </div>
+        {% else %}
+          <p class="muted small">No history yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="hero card">
+      <div>
+        <p class="eyebrow">Universal Input</p>
+        <h1>Analyze Text, Code, Assignments, and Notes</h1>
+        <p class="muted">Paste content or upload a .txt, .py, .java, .c, .cpp, .js, .html, .css, or .md file.</p>
+      </div>
+      <form method="post" action="{{ url_for('analyze') }}" enctype="multipart/form-data" class="analyze-form">
+        <textarea name="content" rows="10" placeholder="Paste text, abstract, code, or any written content here..."></textarea>
+        <div class="upload-row">
+          <input type="file" name="file">
+          <button type="submit">Run Analysis</button>
+        </div>
+      </form>
+    </section>
+
+    {% if result %}
+    <section class="stats-grid">
+      <div class="stat card"><span>Input Type</span><strong>{{ result.input_type }}</strong></div>
+      <div class="stat card"><span>Plagiarism Score</span><strong>{{ result.plagiarism_score }}%</strong></div>
+      <div class="stat card"><span>AI Probability</span><strong>{{ result.ai_probability }}%</strong></div>
+      <div class="stat card"><span>Prediction</span><strong>{{ result.prediction }}</strong></div>
+      <div class="stat card"><span>Closest Category</span><strong>{{ result.closest_category }}</strong></div>
+    </section>
+
+    <section class="result-grid">
+      <div class="card">
+        <div class="section-head">
+          <h3>Top Matched Sources</h3>
+          <span class="pill">Top 5</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Source</th><th>Category</th><th>Type</th><th>Similarity</th></tr>
+          </thead>
+          <tbody>
+            {% for item in result.top_sources %}
+              <tr>
+                <td>{{ item.source }}</td>
+                <td>{{ item.category }}</td>
+                <td>{{ item.type }}</td>
+                <td>{{ item.similarity }}%</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h3>Sentence / Line Highlights</h3>
+          <span class="pill">Important</span>
+        </div>
+        {% if result.highlights %}
+          {% for h in result.highlights %}
+            <div class="highlight">
+              <p>{{ h.sentence }}</p>
+              <span>{{ h.similarity }}% match · {{ h.category }} · {{ h.source }}</span>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="muted">No strong sentence-level matches found.</p>
+        {% endif %}
+      </div>
+    </section>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}
